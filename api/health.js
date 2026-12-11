@@ -24,5 +24,14 @@ module.exports = async (req, res) => {
       out.supabase_function = { status: r2.status, answer: (j2 && (j2.message || j2.hint)) || j2 };
     } catch (e) { out.supabase_error = 'не удалось достучаться до Supabase: ' + e.message; }
   }
+  // проверка настоящего кода приложения (lib/common.js)
+  try {
+    const { rpc, sb } = require('../lib/common');
+    out.common_js = (require('fs').readFileSync(require('path').join(__dirname, '../lib/common.js'), 'utf8').includes("startsWith('eyJ')")) ? 'новая версия' : 'СТАРАЯ версия — замените lib/common.js на GitHub';
+    await rpc('upsert_user', { p_id: -1, p_name: 'test', p_username: '' });
+    await sb('checks?owner=eq.-1&select=code');
+    await sb('users?id=eq.-1', { method: 'DELETE' });
+    out.app_test = 'ok: вход пользователя и чтение чеков работают';
+  } catch (e) { out.app_test = { ok: false, error: e.message, detail: e.detail || null }; }
   res.status(200).json(out);
 };
