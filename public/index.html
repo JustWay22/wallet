@@ -198,7 +198,7 @@ try{if(TG){TG.ready();TG.expand();}
  if(u){$('uname').textContent=[u.first_name,u.last_name].filter(Boolean).join(' ');$('ava').textContent=(u.first_name||'?')[0];$('uinfo').textContent=u.username?'@'+u.username:'Вход через Telegram';}}catch(e){}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(path,body){const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Init-Data':INIT},body:body?JSON.stringify(body):undefined});
- const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Ошибка сервера');return j;}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Ошибка сервера ('+r.status+' '+path+')'));return j;}
 async function load(){const r=await api('me');balance=r.user.balance;isAdmin=r.isAdmin;checks=r.checks.map(c=>({a:c.amount,code:c.code,used:c.used}));
  $('navAdm').hidden=!isAdmin;if(!isAdmin&&$('v-adm'))$('v-adm').remove();render();if(isAdmin)await admLoad();}
 async function refresh(){try{await load();}catch(e){}countUp();}
